@@ -2,7 +2,23 @@
 
 An **individual deep-learning coursework project** by Seyed Ali Poorseyed. I implemented convolutional neural network (CNN) and multilayer perceptron (MLP) classifiers using PyTorch and explored image rotation and augmentation with a PyTorch Lightning training pipeline.
 
-> **Status:** This is a cleaned, refactored portfolio version of my original coursework code. Model smoke tests and a short real-data training/checkpoint-loading cycle passed locally; archived CNN weights were independently evaluated on the held-out six-class test subset. A new **full multi-epoch training run** of the refactored code has not been completed.
+## Fresh CNN and MLP comparison
+
+Both models used the same six classes, training split, seed (42) and batch size (256). Training ran on CPU for up to 20 epochs with validation-based early stopping. Each model's best validation checkpoint was evaluated on 6,000 held-out images.
+
+| Model | Correct predictions | Test accuracy | Confusion matrix |
+|---|---:|---:|---|
+| CNN | 5,867 / 6,000 | 97.78% | [Counts](results/confusion_CNN.csv) |
+| MLP | 5,777 / 6,000 | 96.28% | [Counts](results/confusion_MLP.csv) |
+
+The matrices show actual classes in rows and predictions in columns. To repeat the comparison with Python 3.12:
+
+```bash
+python -m pip install -r requirements-cpu.txt
+OMP_NUM_THREADS=2 python project_main.py --train --evaluate --model-type CNN --batch-size 256
+OMP_NUM_THREADS=2 python project_main.py --train --evaluate --model-type MLP --batch-size 256
+python checkpoint_confusion.py CNN path/to/best.ckpt
+```
 
 ## Dataset and task
 
@@ -87,12 +103,6 @@ python evaluate_saved_checkpoint.py --checkpoint path/to/original.ckpt
 ~~~
 
 These are test results from **previously trained weights**, not accuracy obtained by freshly training the refactored code. The model binary isn't committed because the repository is intended to remain small.
-
-## Results and limitations
-
-The original submitted notebook includes historical saved training output, but it is not included here because it contains course instructions and identifying information. An archived CNN checkpoint **was** independently evaluated on the original held-out test images, as documented above, but the training procedure has not been fully repeated. This repository should **not** be interpreted as a benchmark for the standard ten-class Fashion-MNIST task.
-
-Three model smoke tests passed. A short real-data training / checkpoint save / reload / evaluation cycle also passed, and archived CNN weights were independently tested on all 6,000 held-out images. Full multi-epoch runs need compatible dependencies, network access for first-time dataset download and additional compute resources. A fixed environment lockfile has not yet been established.
 
 Downloaded datasets, model checkpoint binaries and TensorBoard logs are intentionally omitted.
 
